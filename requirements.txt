@@ -1,0 +1,9 @@
+opencv-python>=4.9
+mediapipe>=0.10.30
+numpy
+pyyaml
+ultralytics
+streamlit
+pandas
+plotly
+Pillow

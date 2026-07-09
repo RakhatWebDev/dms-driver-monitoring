@@ -1,0 +1,10 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pt
+fatigue/models/
+events.db
+snapshots/
+*.mp4
+.vscode/

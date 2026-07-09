@@ -1,0 +1,73 @@
+camera:
+  index: 0
+  width: 640
+  height: 480
+  fps: 30
+
+calibration:
+  duration_sec: 10        # сбор нейтрального EAR при старте (клавиша c)
+  ear_ratio: 0.75         # threshold = ear_ratio * EAR_neutral
+
+thresholds:
+  ear:
+    closed: 0.21          # EAR ниже — глаз закрыт (fallback, если не калибровались)
+  mar:
+    yawn: 0.6             # MAR выше — рот открыт (зевок)
+  perclos:
+    window_sec: 60        # окно для расчёта PERCLOS
+    yellow: 0.15          # PERCLOS >= это -> YELLOW
+    red: 0.25             # PERCLOS >= это -> RED
+  blink:
+    min_duration_frames: 2   # мин. число закрытых кадров, чтобы считать морганием
+    microsleep_sec: 1.5      # глаза закрыты дольше этого -> микросон
+  yawn:
+    min_duration_sec: 1.0    # рот открыт дольше этого -> засчитывается зевок
+
+head_pose:
+  yaw_max_deg: 30         # |yaw| больше -> взгляд не на дороге
+  pitch_min_deg: -20      # pitch ниже -> голова опущена (кивание)
+  gaze_off_sec: 2.0       # держать дольше -> событие GAZE_OFF / HEAD_NOD
+
+alert:
+  yawns_per_window_yellow: 3       # столько зевков в окне -> YELLOW
+  window_for_yawn_count_sec: 300   # окно подсчёта зевков (5 минут)
+
+violations:
+  model: yolov8m-worldv2.pt   # m = точнее; если FPS просядет ниже 20 -> вернуть yolov8s-worldv2.pt
+  conf: 0.30                  # базовый порог (предфильтр)
+  conf_per_class:             # пер-классовые пороги после предфильтра
+    PHONE: 0.45               # телефон детектится уверенно -> высокий порог = меньше ложняков
+    CIGARETTE: 0.30           # сигарета сложнее -> порог ниже
+  imgsz: 960                  # разрешение инференса; выше = лучше мелкие объекты, медленнее
+  infer_every_n_frames: 5     # инференс раз в N кадров
+  smooth_window: 5            # окно temporal smoothing (последние M инференсов)
+  smooth_min_hits: 3          # нужно K попаданий из M, чтобы подтвердить
+
+demo:
+  window_x: 20                # позиция OpenCV-окна на экране (левый верхний угол)
+  window_y: 60                # под дашборд справа: камера слева, браузер справа
+
+storage:                      # журнал событий
+  db_path: events.db
+  snapshot_dir: snapshots
+  cooldown_sec: 10.0          # одно и то же событие пишется не чаще раза в N сек
+  save_snapshots: true
+
+seatbelt:                     # детекция ремня — геометрия (Canny + HoughLines), не YOLO
+  enabled: true               # false -> не проверять ремень
+  absent_sec: 5.0             # ремень не виден дольше -> NO_SEATBELT
+  min_angle_deg: 20           # диапазон угла диагональной лямки
+  max_angle_deg: 70
+  canny_low: 50
+  canny_high: 150
+  min_line_length_frac: 0.35  # мин. длина линии как доля высоты ROI груди
+  smooth_window: 7
+  smooth_min_hits: 3
+
+overlay:
+  font_scale: 0.6
+  thickness: 2
+  colors:
+    green: [0, 255, 0]
+    yellow: [0, 255, 255]
+    red: [0, 0, 255]
